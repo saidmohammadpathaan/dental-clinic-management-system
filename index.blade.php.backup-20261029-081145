@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ps', 'fa'], true) ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ __('ui.reports.title') }} · SmileCare Dental Clinic</title>
+    @include('layouts.dashboard-styles')
+<style>
+.reports-page{--r-blue:#0875f5;--r-ink:#10213b;--r-muted:#657994;--r-line:#e5edf5;color:var(--r-ink);min-width:0}
+.reports-page *{box-sizing:border-box}.reports-page .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}.reports-page .btn-primary{background:#0875f5;color:#fff;box-shadow:0 4px 10px #0875f530}.reports-page .btn-primary:hover{background:#0057df}.reports-page .btn-light{background:#edf5fb;color:#102b49}
+.reports-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.reports-heading h1{margin:0 0 4px;font-size:29px;line-height:1.15;font-weight:800;letter-spacing:-.8px}.reports-heading p{margin:0;color:#617493;font-size:13px}.reports-heading-actions{display:flex;align-items:center;gap:10px}.reports-range{height:40px;display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--r-line);border-radius:8px;background:#fff;color:#344d72;font-size:10px}.reports-range svg{width:16px;height:16px;flex:none}.reports-range select{max-width:200px;border:0;outline:0;background:transparent;color:inherit;font:inherit}.reports-generate{height:40px;padding:0 15px;white-space:nowrap}.reports-generate svg,.report-run svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.reports-layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:15px;align-items:start}.reports-main,.reports-side{min-width:0}.reports-main{display:grid;gap:14px}.reports-side{display:grid;gap:13px}
+.report-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.report-stat,.report-card,.report-side-card{border:1px solid var(--r-line);border-radius:10px;background:#fff;box-shadow:0 3px 14px #183c5d08}.report-stat{display:flex;align-items:flex-start;gap:11px;min-width:0;min-height:111px;padding:13px}.report-stat.blue{background:linear-gradient(135deg,#f4faff,#fff);border-color:#dcecff}.report-stat.green{background:linear-gradient(135deg,#f1fff9,#fff);border-color:#d9f6e9}.report-stat.purple{background:linear-gradient(135deg,#faf6ff,#fff);border-color:#eee2ff}.report-stat.orange{background:linear-gradient(135deg,#fffaf0,#fff);border-color:#f8ead0}.report-stat-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:13px}.report-stat-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.report-stat.blue .report-stat-icon{background:#e2f0ff;color:#0876ff}.report-stat.green .report-stat-icon{background:#d9faeb;color:#08a96e}.report-stat.purple .report-stat-icon{background:#f0e4ff;color:#8d42e8}.report-stat.orange .report-stat-icon{background:#fff0d4;color:#ed9200}.report-stat-copy{flex:1;min-width:0;padding-top:3px}.report-stat-label{display:block;margin-bottom:7px;color:#344b6c;font-size:10px}.report-stat-value{display:block;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.4px}.report-stat-foot{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:8px;color:#71819b;font-size:9px;white-space:nowrap}.report-trend{color:#08a765;font-size:10px;font-weight:750}
+.reports-charts{display:grid;grid-template-columns:1.42fr 1.06fr 1.04fr;gap:12px}.report-card{min-width:0;overflow:hidden}.chart-card{min-height:240px;padding:12px 13px 10px}.chart-card-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:8px}.chart-title{display:flex;align-items:center;gap:7px;min-width:0}.chart-title svg{width:17px;height:17px;flex:none;fill:none;stroke:#142e50;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chart-title h2{margin:0;font-size:12px;font-weight:800;white-space:nowrap}.chart-period{max-width:90px;height:29px;padding:0 6px;border:1px solid var(--r-line);border-radius:6px;background:#fff;color:#263d5c;font-size:9px}.chart-legend{display:flex;align-items:center;gap:14px;margin:2px 0 2px 24px;color:#334b6c;font-size:8px}.chart-legend span{display:flex;align-items:center;gap:5px}.chart-legend i{width:7px;height:7px;border-radius:50%}.appointment-svg,.revenue-svg{display:block;width:100%;height:165px;overflow:visible}.chart-grid{stroke:#e7eef5;stroke-width:1}.chart-axis{fill:#7185a1;font:8px Arial,sans-serif}.chart-area-blue{fill:#1682ff;opacity:.08}.chart-area-green{fill:#18ae7d;opacity:.07}.chart-line-blue{fill:none;stroke:#1682ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.chart-line-green{fill:none;stroke:#18ae7d;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.chart-dot-blue{fill:#1682ff;stroke:#fff;stroke-width:1.5}.chart-dot-green{fill:#18ae7d;stroke:#fff;stroke-width:1.5}
+.treatment-chart-content{display:grid;grid-template-columns:minmax(100px,1fr) minmax(75px,1fr);align-items:center;gap:4px;height:180px}.treatment-donut{position:relative;display:grid;place-items:center;width:min(145px,100%);aspect-ratio:1;margin:auto;border-radius:50%;background:#e9eef5}.treatment-donut:before{position:absolute;inset:24%;border-radius:50%;background:#fff;content:""}.treatment-donut-center{position:relative;text-align:center}.treatment-donut-center strong{display:block;font-size:21px}.treatment-donut-center span{display:block;margin-top:2px;color:#71819b;font-size:9px}.treatment-legend{display:grid;gap:8px}.treatment-legend-row{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#344b6c;font-size:8px}.treatment-legend-name{display:flex;align-items:center;gap:5px}.treatment-dot{width:8px;height:8px;flex:none;border-radius:50%}
+.revenue-bars{fill:#3693f6}.revenue-bars rect{rx:3}.report-side-card{padding:13px 14px}.report-side-card h3{margin:0;font-size:12px;font-weight:800}.report-side-head{display:flex;align-items:center;justify-content:space-between;gap:7px}.report-side-head select{height:27px;max-width:83px;padding:0 5px;border:1px solid var(--r-line);border-radius:6px;background:#fff;color:#344b6c;font-size:8px}.shortcut-row,.export-row{display:flex;align-items:center;gap:9px;width:100%;padding:8px 0;border:0;border-top:1px solid #edf1f6;background:transparent;color:inherit;text-align:left;cursor:pointer}.shortcut-row:first-of-type,.export-row:first-of-type{margin-top:7px}.shortcut-row:hover,.export-row:hover{background:#f8fbff}.shortcut-icon,.export-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:9px;background:#e5f2ff;color:#0876ff}.shortcut-icon svg,.export-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.shortcut-copy,.export-copy{flex:1;min-width:0}.shortcut-copy strong{display:block;font-size:9px}.shortcut-copy span{display:block;margin-top:3px;color:#71819b;font-size:8px;line-height:1.3}.shortcut-arrow{color:#607b99;font-size:16px}.quick-stat{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid #edf1f6}.quick-stat:first-of-type{margin-top:7px}.quick-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:9px;background:#e5f2ff;color:#0876ff}.quick-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.quick-stat.green .quick-icon{background:#ddf7ed;color:#08a96e}.quick-stat.red .quick-icon{background:#ffe9eb;color:#ed4855}.quick-stat.purple .quick-icon{background:#f0e5ff;color:#8d42e8}.quick-copy{flex:1;min-width:0}.quick-copy span{display:block;color:#435a78;font-size:8px}.quick-copy strong{display:block;margin-top:2px;font-size:14px}.quick-trend{color:#08a765;font-size:9px;font-weight:750;white-space:nowrap}.quick-trend.down{color:#ef3545}.export-row{padding:7px 0}.export-icon{width:34px;height:34px;flex-basis:34px}.export-icon.green{background:#e0f8ee;color:#0a9a68}.export-icon.purple{background:#efe5ff;color:#8248d8}.export-copy{font-size:9px}
+.custom-report{padding:12px 15px}.report-section-title{display:flex;align-items:center;gap:8px;margin-bottom:11px}.report-section-title svg{width:17px;height:17px;fill:none;stroke:#142e50;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.report-section-title h2{margin:0;font-size:12px;font-weight:800}.custom-report-form{display:grid;grid-template-columns:1.08fr 1.12fr 1.08fr 1.12fr auto auto;gap:10px;align-items:end}.report-field{display:grid;gap:5px;min-width:0}.report-field label{color:#344d72;font-size:9px;font-weight:700}.report-field select,.report-field input{width:100%;min-width:0;height:35px;padding:0 8px;border:1px solid var(--r-line);border-radius:6px;background:#fff;color:#243c5b;font-size:9px}.report-date-pair{display:flex;align-items:center;gap:4px}.report-date-pair input{padding:0 4px;font-size:8px}.report-run,.report-reset{height:35px;padding:0 12px;white-space:nowrap;font-size:9px}
+.recent-reports{padding:0 0 5px}.recent-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px 10px}.recent-title{display:flex;align-items:center;gap:8px}.recent-title svg{width:17px;height:17px;fill:none;stroke:#142e50;stroke-width:2}.recent-title h2{margin:0;font-size:12px;font-weight:800}.recent-view-all{padding:0;border:0;background:transparent;color:var(--r-blue);font-size:9px;cursor:pointer}.recent-table-wrap{overflow-x:auto;padding:0 8px}.recent-table{width:100%;min-width:740px;border-collapse:collapse;white-space:nowrap}.recent-table th{padding:10px 8px;background:#f3f7fc;color:#3f5577;font-size:8px;font-weight:700;text-align:left}.recent-table td{padding:6px 8px;border-top:1px solid #edf1f6;color:#354b6d;font-size:8px;vertical-align:middle}.recent-table tbody tr{height:40px}.recent-table tbody tr:hover{background:#f8fbff}.report-name{color:#172943!important;font-weight:700}.type-badge,.report-status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:6px;font-size:8px;font-weight:700}.type-revenue{background:#dff8ed;color:#078451}.type-patients,.type-staff{background:#e4f1ff;color:#1767cb}.type-appointments{background:#f0e9ff;color:#7040c6}.type-treatments{background:#fff0d7;color:#b86a00}.report-status{background:#def8ed;color:#087b4b}.report-actions{display:flex;gap:5px}.report-action{display:grid;place-items:center;width:29px;height:29px;padding:0;border:0;border-radius:7px;background:#f0f4f9;color:#344c70;cursor:pointer}.report-action:hover{background:#e1edff;color:var(--r-blue)}.report-action.delete{background:#fff0f2;color:#e52f42}.report-action svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.report-empty{display:none;padding:20px;text-align:center;color:#71819b;font-size:11px}.reports-toast{display:none;position:fixed;right:20px;bottom:20px;z-index:120;max-width:calc(100vw - 40px);padding:12px 16px;border-radius:9px;background:#103e30;color:#fff;box-shadow:0 12px 40px #0002;font-size:11px}.reports-toast.show{display:block}.report-preview-note{padding:0 15px 9px;color:#8794a6;font-size:8px}
+body.dark-mode{background:#101b2d;color:#e3edf8}body.dark-mode .topbar{border-color:#263950;background:#142339}body.dark-mode .global-search{border-color:#263950;background:#1a2c43}body.dark-mode .global-search input{color:#e3edf8}body.dark-mode .reports-theme-toggle{color:#dce9f7}body.dark-mode .reports-page{color:#e3edf8}body.dark-mode .reports-heading h1,body.dark-mode .chart-title h2,body.dark-mode .report-section-title h2,body.dark-mode .recent-title h2,body.dark-mode .report-side-card h3{color:#edf5ff}body.dark-mode .reports-heading p,body.dark-mode .report-preview-note{color:#a9bbd0}body.dark-mode .report-stat,body.dark-mode .report-card,body.dark-mode .report-side-card{border-color:#293e56;background:#182a40;box-shadow:none}body.dark-mode .report-stat.blue{background:#172c45}body.dark-mode .report-stat.green{background:#173328}body.dark-mode .report-stat.purple{background:#2a2040}body.dark-mode .report-stat.orange{background:#382b19}body.dark-mode .report-stat-label,body.dark-mode .report-stat-foot,body.dark-mode .chart-legend,body.dark-mode .treatment-legend-row,body.dark-mode .shortcut-copy span,body.dark-mode .quick-copy span,body.dark-mode .export-copy,body.dark-mode .recent-table td{color:#b5c6d9}body.dark-mode .report-stat-value,body.dark-mode .shortcut-copy strong,body.dark-mode .quick-copy strong,body.dark-mode .report-name{color:#f1f6fb!important}body.dark-mode .reports-range,body.dark-mode .chart-period,body.dark-mode .report-side-head select,body.dark-mode .report-field select,body.dark-mode .report-field input{border-color:#324861;background:#13253a;color:#e3edf8}body.dark-mode .recent-table th{background:#20344c;color:#c5d5e7}body.dark-mode .recent-table td,body.dark-mode .shortcut-row,body.dark-mode .export-row,body.dark-mode .quick-stat{border-color:#2b4058}body.dark-mode .shortcut-row:hover,body.dark-mode .export-row:hover{background:#1d324a}body.dark-mode .chart-grid{stroke:#31465e}body.dark-mode .chart-axis{fill:#9eb2c9}body.dark-mode .treatment-donut:before,body.dark-mode .treatment-donut-center{background:#182a40}
+@media(max-width:1280px){.reports-layout{grid-template-columns:minmax(0,1fr) 225px;gap:12px}.report-stats{gap:10px}.report-stat{padding:10px;gap:8px}.report-stat-icon{width:41px;height:41px;flex-basis:41px}.reports-charts{grid-template-columns:1.2fr 1fr 1fr;gap:9px}.chart-card{padding:10px}.custom-report-form{grid-template-columns:repeat(4,minmax(0,1fr))}.report-run,.report-reset{width:100%}}
+@media(max-width:1050px){.reports-layout{grid-template-columns:1fr}.reports-side{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-side-card:last-child{grid-column:1/-1}.reports-charts{grid-template-columns:repeat(2,minmax(0,1fr))}.chart-card:first-child{grid-column:1/-1}}
+@media(max-width:700px){.reports-heading{align-items:flex-start;flex-direction:column}.reports-heading h1{font-size:24px}.reports-heading-actions{width:100%;flex-wrap:wrap}.reports-range{flex:1;min-width:0}.reports-range select{max-width:none;min-width:0}.reports-generate{flex:none}.report-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.report-stat{min-height:100px}.report-stat-value{font-size:19px}.report-stat-foot{font-size:8px;white-space:normal}.reports-charts{grid-template-columns:1fr}.chart-card:first-child{grid-column:auto}.chart-card{min-height:230px}.appointment-svg,.revenue-svg{height:170px}.reports-side{grid-template-columns:1fr}.reports-side-card:last-child{grid-column:auto}.custom-report-form{grid-template-columns:1fr 1fr}.report-field.type-field,.report-field.date-field{grid-column:1/-1}.report-run,.report-reset{width:100%}}
+@media(max-width:430px){.report-stats{grid-template-columns:1fr 1fr}.reports-heading-actions{gap:7px}.reports-range{height:36px;padding:0 7px;font-size:8px}.reports-generate{height:36px;padding:0 9px;font-size:9px}.treatment-chart-content{grid-template-columns:minmax(90px,1fr) minmax(70px,1fr)}.custom-report-form{grid-template-columns:1fr}.report-field.type-field,.report-field.date-field{grid-column:auto}.report-date-pair input{font-size:8px}}
+</style>
+</head>
+<body>
+@include('layouts.dashboard-shell-start')
+<div class="sc-content">
+<div class="reports-page">
+    <div class="reports-heading">
+        <div><h1>{{ __('ui.reports.title') }}</h1><p>{{ __('remaining.reports.description') }}</p></div>
+        <div class="reports-heading-actions">
+            <label class="reports-range" aria-label="{{ __('remaining.reports.period') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><select id="headerPeriod">@foreach($periodOptions as $days => $label)<option value="{{ $days }}" @selected(!$customRange && $period === $days)>{{ $label }}</option>@endforeach</select></label>
+            <button class="btn btn-primary reports-generate" id="generateReport" type="button"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 4 3 6-7"/></svg>{{ __('remaining.reports.generate') }}</button>
+        </div>
+    </div>
+
+    <div class="reports-layout">
+        <section class="reports-main">
+            <section class="report-stats" aria-label="{{ __('ui.reports.title') }}">
+                <article class="report-stat blue"><span class="report-stat-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.7-3.5 2.7-5 6-5s5.3 1.5 6 5M14 16c3-.1 5.3 1.2 6 4"/></svg></span><div class="report-stat-copy"><span class="report-stat-label">{{ __('remaining.reports.total_patients') }}</span><strong class="report-stat-value">{{ number_format($stats['patients']['value']) }}</strong><div class="report-stat-foot"><span>{{ $periodLabel }}</span><span class="report-trend">{{ $stats['patients']['change'] === null ? '—' : sprintf('%+d%%', $stats['patients']['change']) }}</span></div></div></article>
+                <article class="report-stat green"><span class="report-stat-icon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2m-7 3h2"/></svg></span><div class="report-stat-copy"><span class="report-stat-label">{{ __('remaining.reports.total_appointments') }}</span><strong class="report-stat-value">{{ number_format($stats['appointments']['value']) }}</strong><div class="report-stat-foot"><span>{{ $periodLabel }}</span><span class="report-trend">{{ $stats['appointments']['change'] === null ? '—' : $stats['appointments']['change'].'%' }}</span></div></div></article>
+                <article class="report-stat purple"><span class="report-stat-icon"><svg viewBox="0 0 24 24"><path d="M12 3c-2 0-3 2-5 2S4 8 4 10c0 3 2 5 3 8 1 2 2 3 3 3s1-3 2-3 1 3 2 3 2-1 3-3c1-3 3-5 3-8 0-2-1-5-3-5s-3-2-5-2Z"/></svg></span><div class="report-stat-copy"><span class="report-stat-label">{{ __('remaining.reports.total_treatments') }}</span><strong class="report-stat-value">{{ number_format($stats['treatments']['value']) }}</strong><div class="report-stat-foot"><span>{{ $periodLabel }}</span><span class="report-trend">{{ $stats['treatments']['change'] === null ? '—' : $stats['treatments']['change'].'%' }}</span></div></div></article>
+                <article class="report-stat orange"><span class="report-stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.6-.6-1.4-1-2.5-1-1.4 0-2.5.7-2.5 1.8 0 2.8 5 1.4 5 4.2 0 1.1-1.1 2-2.7 2-1 0-2-.4-2.8-1.1M12 6v12"/></svg></span><div class="report-stat-copy"><span class="report-stat-label">{{ __('remaining.reports.total_revenue') }}</span><strong class="report-stat-value">@money($stats['revenue']['value'])</strong><div class="report-stat-foot"><span>{{ $periodLabel }}</span><span class="report-trend">{{ $stats['revenue']['change'] === null ? '—' : $stats['revenue']['change'].'%' }}</span></div></div></article>
+            </section>
+
+            <section class="reports-charts" aria-label="{{ __('remaining.reports.chart_region') }}">
+                <article class="report-card chart-card"><div class="chart-card-head"><div class="chart-title"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><h2>{{ __('remaining.reports.appointments_overview') }}</h2></div><select class="chart-period" data-chart="appointments" aria-label="{{ __( 'remaining.reports.appointments_chart_period' ) }}"><option value="7">{{ __('remaining.reports.last_7_days') }}</option><option value="30">{{ __('remaining.reports.last_30_days') }}</option><option value="90">{{ __('remaining.reports.last_3_months') }}</option></select></div><div class="chart-legend"><span><i style="background:#1682ff"></i>{{ __('remaining.reports.completed') }}</span><span><i style="background:#18ae7d"></i>{{ __('remaining.reports.scheduled') }}</span></div><svg class="appointment-svg" id="appointmentsChart" viewBox="0 0 420 170" role="img" aria-label="{{ __( 'remaining.reports.appointments_chart_alt' ) }}">                    @foreach($chart['appointment_grid'] as $gridY)<path class="chart-grid" d="M42 {{ $gridY }}H410"/>@endforeach
+                    @foreach($chart['appointment_x'] as $gridX)<path class="chart-grid" d="M{{ $gridX }} 16V144"/>@endforeach
+                    <g class="chart-axis">@foreach($chart['appointment_axes'] as $index => $axisValue)<text x="10" y="{{ 147 - $index * 32 }}">{{ $axisValue }}</text>@endforeach @foreach($chart['labels'] as $index => $label)<text x="{{ $chart['appointment_x'][$index] }}" y="163" text-anchor="middle">{{ $label }}</text>@endforeach</g>
+                    <path class="chart-area-blue" d="{{ $chart['appointment_completed_area'] }}"/><path class="chart-area-green" d="{{ $chart['appointment_scheduled_area'] }}"/>
+                    <path class="chart-line-blue" d="{{ $chart['appointment_completed_path'] }}"/><path class="chart-line-green" d="{{ $chart['appointment_scheduled_path'] }}"/>
+                    @foreach($chart['appointment_x'] as $index => $x)<circle class="chart-dot-blue" cx="{{ $x }}" cy="{{ $chart['appointment_completed_y'][$index] }}" r="4"/><circle class="chart-dot-green" cx="{{ $x }}" cy="{{ $chart['appointment_scheduled_y'][$index] }}" r="4"/>@endforeach</svg></article>
+
+                <article class="report-card chart-card"><div class="chart-card-head"><div class="chart-title"><svg viewBox="0 0 24 24"><path d="M4 20V5m0 15h17M8 16V9m4 7V5m4 11v-5m4 5V7"/></svg><h2>{{ __('remaining.reports.treatment_types') }}</h2></div><select class="chart-period" data-chart="treatments" aria-label="{{ __( 'remaining.reports.treatments_chart_period' ) }}"><option value="7">{{ __('remaining.reports.last_7_days') }}</option><option value="30">{{ __('remaining.reports.last_30_days') }}</option><option value="90">{{ __('remaining.reports.last_3_months') }}</option></select></div><div class="treatment-chart-content"><div class="treatment-donut" id="treatmentDonut" role="img" aria-label="{{ __( 'remaining.reports.treatments_chart_alt' ) }}" style="background:{{ $treatmentChart['gradient'] }}"><div class="treatment-donut-center"><strong id="treatmentTotal">{{ $treatmentChart['total'] }}</strong><span>{{ __('remaining.reports.total') }}</span></div></div><div class="treatment-legend" id="treatmentLegend">@foreach($treatmentChart['counts'] as $name => $count)<div class="treatment-legend-row"><span class="treatment-legend-name"><i class="treatment-dot" style="background:{{ ['#2583f5','#7358ed','#ffad25','#ff773c','#54c7aa','#9a61ef'][$loop->index] }}"></i>{{ $treatmentChart['labels'][$name] }}</span><span>{{ $treatmentChart['percentages'][$name] }}%</span></div>@endforeach</div></div></article>
+
+                <article class="report-card chart-card"><div class="chart-card-head"><div class="chart-title"><svg viewBox="0 0 24 24"><path d="M5 3h10l5 5v13H5zM15 3v6h5M8 14h8M8 17h8"/><circle cx="12" cy="11" r="1.5"/></svg><h2>{{ __('remaining.reports.revenue_overview') }}</h2></div><select class="chart-period" data-chart="revenue" aria-label="{{ __( 'remaining.reports.revenue_chart_period' ) }}"><option value="7">{{ __('remaining.reports.last_7_days') }}</option><option value="30">{{ __('remaining.reports.last_30_days') }}</option><option value="90">{{ __('remaining.reports.last_3_months') }}</option></select></div><svg class="revenue-svg" id="revenueChart" viewBox="0 0 300 180" role="img" aria-label="{{ __( 'remaining.reports.revenue_chart_alt' ) }}">                    @foreach($chart['revenue_grid'] as $gridY)<path class="chart-grid" d="M43 {{ $gridY }}H292"/>@endforeach
+                    <g class="chart-axis">@foreach($chart['revenue_axes'] as $index => $axisValue)<text x="0" y="{{ 18 + $index * 30 }}">@money($axisValue, 0)</text>@endforeach @foreach($chart['short_labels'] as $index => $label)<text x="{{ $chart['revenue_x'][$index] + 11 }}" y="178" text-anchor="middle">{{ $label }}</text>@endforeach</g>
+                    <g class="revenue-bars">@foreach($chart['revenue_bars'] as $bar)<rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="22" height="{{ $bar['height'] }}"/>@endforeach</g></svg></article>
+            </section>
+
+            <section class="report-card custom-report"><div class="report-section-title"><svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM15 3v5h5M9 13h8M9 17h6"/></svg><h2>{{ __('remaining.reports.custom') }}</h2></div><form class="custom-report-form" id="customReportForm" method="get" action="{{ route('reports.index') }}">
+                <div class="report-field type-field"><label for="reportType">{{ __('remaining.reports.report_type') }}</label><select id="reportType" name="type"><option value="appointments" @selected($selectedReportType === 'appointments')>{{ __('remaining.reports.appointments_report') }}</option><option value="revenue" @selected($selectedReportType === 'revenue')>{{ __('remaining.reports.revenue_report') }}</option><option value="patients" @selected($selectedReportType === 'patients')>{{ __('remaining.reports.patient_report') }}</option><option value="treatments" @selected($selectedReportType === 'treatments')>{{ __('remaining.reports.treatment_report') }}</option><option value="staff" disabled>{{ __('remaining.reports.staff_report_unavailable') }}</option></select></div>
+                <div class="report-field date-field"><label>{{ __('remaining.reports.date_range') }}</label><div class="report-date-pair"><input id="customDateStart" name="start" type="date" value="{{ $dateStart }}" aria-label="{{ __('remaining.reports.start_date') }}" required><span>-</span><input id="customDateEnd" name="end" type="date" value="{{ $dateEnd }}" aria-label="{{ __('remaining.reports.end_date') }}" required></div></div>
+                <div class="report-field"><label for="reportDepartment">{{ __('remaining.reports.department') }}</label><select id="reportDepartment" name="department"><option value="all">{{ __('remaining.reports.all_departments') }}</option></select></div>
+                <div class="report-field"><label for="reportStaff">{{ __('remaining.reports.doctor_staff') }}</label><select id="reportStaff" name="doctor"><option value="">{{ __('remaining.reports.all_doctors') }}</option>@foreach($doctorNames as $doctorName)<option value="{{ $doctorName }}" @selected(($filters['doctor'] ?? null) === $doctorName)>{{ $doctorName }}</option>@endforeach</select></div>
+                <button class="btn btn-primary report-run" type="submit"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>{{ __('ui.reports.generate') }}</button><button class="btn btn-light report-reset" id="resetCustomReport" type="button">{{ __('ui.common.reset') }}</button>
+            </form>
+            @if($errors->any())<div role="alert" class="report-form-errors" style="padding:0 15px 12px;color:#c92a3d;font-size:10px">{{ $errors->first() }}</div>@endif
+            </section>
+
+            <section class="report-card recent-reports"><div class="recent-head"><div class="recent-title"><svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM15 3v5h5M9 13h8M9 17h8"/></svg><h2>{{ __('ui.reports.title') }}</h2></div><button class="recent-view-all" type="button" data-demo="{{ __( 'remaining.reports.history_demo' ) }}">{{ __('remaining.reports.view_all') }} →</button></div><div class="recent-table-wrap"><table class="recent-table" id="recentReports"><thead><tr><th>#</th><th>{{ __('remaining.reports.report_name') }}</th><th>{{ __('remaining.reports.type') }}</th><th>{{ __( 'remaining.reports.date_range_header' ) }}</th><th>{{ __('remaining.reports.generated_date') }}</th><th>{{ __('remaining.reports.status') }}</th><th>{{ __('ui.common.actions') }}</th></tr></thead><tbody>
+
+@if($generatedReport)
+    <tr data-kind="{{ ucfirst($generatedReport['type']) }}">
+        <td>1</td>
+
+        <td class="report-name">
+            {{ $generatedReport['name'] }}
+        </td>
+
+        <td>
+            <span class="type-badge type-{{ $generatedReport['type'] }}">
+                {{ $generatedReport['type_label'] }}
+            </span>
+        </td>
+
+        <td>{{ $generatedReport['range'] }}</td>
+
+        <td>{{ $generatedReport['generated_at'] }}</td>
+
+        <td>
+            <span class="report-status">{{ __('remaining.reports.current_data') }}</span>
+        </td>
+
+        <td>
+            <div class="report-actions">
+                {{-- View Report --}}
+                <button
+                    class="report-action"
+                    type="button"
+                    data-view
+                    aria-label="{{ __('remaining.reports.view_report') }} {{ $generatedReport['name'] }}"
+                    title="{{ __('remaining.reports.view_report') }}"
+                    data-report-name="{{ $generatedReport['name'] }}"
+                    data-report-type="{{ $generatedReport['type_label'] }}"
+                    data-report-range="{{ $generatedReport['range'] }}"
+                    data-report-generated="{{ $generatedReport['generated_at'] }}"
+                    data-report-metric="{{ $generatedReport['metric'] ?? __('remaining.reports.current_clinic_data') }}"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
+
+                {{-- Download Report --}}
+                <button
+                    class="report-action"
+                    type="button"
+                    data-download
+                    aria-label="{{ __('remaining.reports.download_report') }} {{ $generatedReport['name'] }}"
+                    title="{{ __('remaining.reports.download_report') }}"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3v12m-5-5 5 5 5-5M4 18v3h16v-3"/>
+                    </svg>
+                </button>
+
+                {{-- Remove Current Report Row --}}
+                <button
+                    class="report-action delete"
+                    type="button"
+                    data-delete-current-report
+                    aria-label="{{ __('remaining.reports.remove_report') }}"
+                    title="{{ __('remaining.reports.remove_from_view') }}"
+                >
+                    <svg viewBox="0 0 24 24">
+                        <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"/>
+                    </svg>
+                </button>
+            </div>
+        </td>
+    </tr>
+@else
+
+<tr><td colspan="7">{{ __('remaining.reports.run_summary') }}</td></tr>
+@endif
+</tbody></table></div><div class="report-preview-note">{{ __('remaining.reports.history_unavailable') }}</div></section>
+        </section>
+
+        <aside class="reports-side">
+            <section class="report-side-card"><h3>{{ __( 'remaining.reports.shortcuts' ) }}</h3>
+                <button class="shortcut-row" type="button" data-shortcut="Appointments Report"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM15 3v5h5M9 13h8M9 17h5"/></svg></span><span class="shortcut-copy"><strong>{{ __('remaining.reports.appointments_report') }}</strong><span>{{ __('remaining.reports.appointment_analytics') }}</span></span><span class="shortcut-arrow">›</span></button>
+                <button class="shortcut-row" type="button" data-shortcut="Revenue Report"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M5 3h10l5 5v13H5zM15 3v5h5M8 16h2v2H8zm3-4h2v6h-2zm3-3h2v9h-2z"/></svg></span><span class="shortcut-copy"><strong>{{ __('remaining.reports.revenue_report') }}</strong><span>{{ __('remaining.reports.financial_performance') }}</span></span><span class="shortcut-arrow">›</span></button>
+                <button class="shortcut-row" type="button" data-shortcut="Patient Report"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM15 3v5h5M9 13h8M9 17h8"/></svg></span><span class="shortcut-copy"><strong>{{ __('remaining.reports.patient_report') }}</strong><span>{{ __('remaining.reports.patient_demographics') }}</span></span><span class="shortcut-arrow">›</span></button>
+                <button class="shortcut-row" type="button" data-shortcut="Treatment Report"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><path d="M12 3c-2 0-3 2-5 2S4 8 4 10c0 3 2 5 3 8 1 2 2 3 3 3s1-3 2-3 1 3 2 3 2-1 3-3c1-3 3-5 3-8 0-2-1-5-3-5s-3-2-5-2z"/></svg></span><span class="shortcut-copy"><strong>{{ __('remaining.reports.treatment_report') }}</strong><span>{{ __('remaining.reports.treatment_analytics') }}</span></span><span class="shortcut-arrow">›</span></button>
+                <button class="shortcut-row" type="button" data-shortcut="Staff Report"><span class="shortcut-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.7-3.5 2.7-5 6-5s5.3 1.5 6 5M14 16c3-.1 5.2 1.2 6 4"/></svg></span><span class="shortcut-copy"><strong>{{ __('remaining.reports.staff_report_unavailable') }}</strong><span>{{ __('remaining.reports.staff_unavailable') }}</span></span><span class="shortcut-arrow">›</span></button>
+            </section>
+            <section class="report-side-card"><div class="report-side-head"><h3>{{ __( 'remaining.reports.quick_stats' ) }}</h3><select id="quickStatsPeriod" aria-label="{{ __( 'remaining.reports.quick_stats_period' ) }}"><option value="7">{{ __('remaining.reports.last_7_days') }}</option><option value="30">{{ __('remaining.reports.last_30_days') }}</option><option value="90">{{ __('remaining.reports.last_3_months') }}</option></select></div>
+                <div class="quick-stat"><span class="quick-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.7-3.5 2.7-5 6-5s5.3 1.5 6 5M14 16c3-.1 5.2 1.2 6 4"/></svg></span><span class="quick-copy"><span>{{ __('remaining.reports.new_patients') }}</span><strong data-quick-value>{{ number_format($quickStats[0]['value']) }}</strong></span><span class="quick-trend" data-quick-trend>@if($quickStats[0]['change'] === null)—@else{{ $quickStats[0]['change'] }}%@endif</span></div>
+                <div class="quick-stat green"><span class="quick-icon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h2m3 0h2"/></svg></span><span class="quick-copy"><span>{{ __('remaining.reports.completed_appointments') }}</span><strong data-quick-value>{{ number_format($quickStats[1]['value']) }}</strong></span><span class="quick-trend" data-quick-trend>@if($quickStats[1]['change'] === null)—@else{{ $quickStats[1]['change'] }}%@endif</span></div>
+                <div class="quick-stat red"><span class="quick-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span><span class="quick-copy"><span>{{ __('remaining.reports.cancelled_appointments') }}</span><strong data-quick-value>{{ number_format($quickStats[2]['value']) }}</strong></span><span class="quick-trend down" data-quick-trend>@if($quickStats[2]['change'] === null)—@else{{ $quickStats[2]['change'] }}%@endif</span></div>
+                <div class="quick-stat purple"><span class="quick-icon"><svg viewBox="0 0 24 24"><path d="M12 3c-2 0-3 2-5 2S4 8 4 10c0 3 2 5 3 8 1 2 2 3 3 3s1-3 2-3 1 3 2 3 2-1 3-3c1-3 3-5 3-8 0-2-1-5-3-5s-3-2-5-2z"/></svg></span><span class="quick-copy"><span>{{ __('remaining.reports.total_treatments') }}</span><strong data-quick-value>{{ number_format($quickStats[3]['value']) }}</strong></span><span class="quick-trend" data-quick-trend>@if($quickStats[3]['change'] === null)—@else{{ $quickStats[3]['change'] }}%@endif</span></div>
+            </section>
+            <section class="report-side-card"><h3>{{ __( 'remaining.reports.export_options' ) }}</h3>
+                <button class="export-row" type="button" data-export="PDF"><span class="export-icon"><svg viewBox="0 0 24 24"><path d="M6 3h9l5 5v13H6zM15 3v5h5M9 13h8M9 17h5"/></svg></span><span class="export-copy">{{ __('remaining.reports.pdf') }}</span><span class="shortcut-arrow">›</span></button>
+                <button class="export-row" type="button" data-export="Excel"><span class="export-icon green"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 4v16M12 12l5 5m0-5-5 5"/></svg></span><span class="export-copy">{{ __('remaining.reports.excel') }}</span><span class="shortcut-arrow">›</span></button>
+                <button class="export-row" type="button" data-export="Print"><span class="export-icon purple"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4V9h16v9h-2M6 14h12v7H6z"/><path d="M17 12h.01"/></svg></span><span class="export-copy">{{ __('remaining.reports.print') }}</span><span class="shortcut-arrow">›</span></button>
+            </section>
+        </aside>
+    </div>
+    <div class="reports-toast" id="reportsToast" role="status" aria-live="polite"></div>
+</div>
+<script>
+(() => {
+    const reportText = {{ \Illuminate\Support\Js::from([
+        'staffUnavailable' => __('js.staff_report_unavailable'),
+        'historyUnavailable' => __('js.history_unavailable'),
+        'generateFirst' => __('js.generate_first'), 'removed' => __('js.report_removed'),
+        'removeConfirm' => __('js.remove_report_confirm'), 'empty' => __('js.empty_report'),
+        'generated' => __('js.report_generated_notice', ['name' => ':name']),
+        'details' => __('js.report_details'),
+    ]) }};
+    const page = document.querySelector('.reports-page');
+    if (!page) return;
+    const chart = @json($chart);
+    const treatment = @json($treatmentChart);
+    const rows = @json($exportRows);
+    const generated = @json($generatedReport);
+    const toast = page.querySelector('#reportsToast');
+    let toastTimer;
+    const notify = message => { toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 3200); };
+    const formatMoney = (value, decimals = 0) => `${@json(app(\App\Services\CurrencyFormatter::class)->currencySymbol())}${Number(value).toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+    const axis = (values, max) => values.map((value, index) => `<text x="0" y="${18 + index * (150 / (values.length - 1))}">${formatMoney(value)}</text>`).join('');
+    const renderCharts = () => {
+        const xs = chart.appointment_x;
+        const y = value => 144 - (value / chart.appointments_max) * 128;
+        const path = values => values.map((value, index) => `${index ? 'L' : 'M'}${xs[index]} ${y(value)}`).join('');
+        const area = values => `${path(values)}L408 144L42 144Z`;
+        const grid = chart.appointment_grid.map(pos => `<path class="chart-grid" d="M42 ${pos}H410"/>`).join('') + xs.map(x => `<path class="chart-grid" d="M${x} 16V144"/>`).join('');
+        const axes = chart.appointment_axes.map((value, index) => `<text x="10" y="${147-index*32}">${value}</text>`).join('') + chart.labels.map((label,index) => `<text x="${xs[index]}" y="163" text-anchor="middle">${label}</text>`).join('');
+        const dots = (values, cls) => values.map((value,index) => `<circle class="${cls}" cx="${xs[index]}" cy="${y(value)}" r="4"/>`).join('');
+        page.querySelector('#appointmentsChart').innerHTML = `${grid}<g class="chart-axis">${axes}</g><path class="chart-area-blue" d="${area(chart.completed)}"/><path class="chart-area-green" d="${area(chart.scheduled)}"/><path class="chart-line-blue" d="${path(chart.completed)}"/><path class="chart-line-green" d="${path(chart.scheduled)}"/>${dots(chart.completed,'chart-dot-blue')}${dots(chart.scheduled,'chart-dot-green')}`;
+        const donut = page.querySelector('#treatmentDonut');
+        donut.style.background = treatment.gradient;
+        donut.querySelector('#treatmentTotal').textContent = treatment.total;
+        const colors = ['#2583f5','#7358ed','#ffad25','#ff773c','#54c7aa','#9a61ef'];
+        const names = Object.keys(treatment.counts);
+        page.querySelector('#treatmentLegend').innerHTML = names.map((name,index) => `<div class="treatment-legend-row"><span class="treatment-legend-name"><i class="treatment-dot" style="background:${colors[index]}"></i>${treatment.labels[name]}</span><span>${treatment.percentages[name]}%</span></div>`).join('');
+        const revenueSvg = page.querySelector('#revenueChart');
+        const revenueXs = chart.revenue_x;
+        const grids = chart.revenue_grid.map(pos => `<path class="chart-grid" d="M43 ${pos}H292"/>`).join('');
+        const revenueAxes = axis(chart.revenue_axes, chart.revenue_max);
+        const labels = chart.short_labels.map((label,index) => `<text x="${revenueXs[index]+11}" y="178" text-anchor="middle">${label}</text>`).join('');
+        const bars = chart.revenue_bars.map(bar => `<rect x="${bar.x}" y="${bar.y}" width="22" height="${bar.height}"/>`).join('');
+        revenueSvg.innerHTML = `${grids}<g class="chart-axis">${revenueAxes}${labels}</g><g class="revenue-bars">${bars}</g>`;
+    };
+    const updatePeriod = period => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('period', period);
+        url.searchParams.delete('start'); url.searchParams.delete('end');
+        window.location.assign(url);
+    };
+    page.querySelector('#headerPeriod').addEventListener('change', event => updatePeriod(event.target.value));
+    page.querySelectorAll('.chart-period, #quickStatsPeriod').forEach(select => {
+        select.value = String(@json($period));
+        select.addEventListener('change', event => updatePeriod(event.target.value));
+    });
+    page.querySelectorAll('[data-shortcut]').forEach(button => button.addEventListener('click', () => {
+        const types = {'Appointments Report':'appointments','Revenue Report':'revenue','Patient Report':'patients','Treatment Report':'treatments'};
+        if (!types[button.dataset.shortcut]) { notify(reportText.staffUnavailable); return; }
+        page.querySelector('#reportType').value = types[button.dataset.shortcut];
+        page.querySelector('#customReportForm').scrollIntoView({behavior:'smooth', block:'center'});
+    }));
+    page.querySelector('#generateReport').addEventListener('click', () => page.querySelector('#customReportForm').requestSubmit());
+    page.querySelector('#resetCustomReport').addEventListener('click', () => { window.location.assign(@json(route('reports.index'))); });
+    const downloadCsv = () => {
+        const csv = rows.map(row => row.map(value => `"${String(value).replaceAll('"','""')}"`).join(',')).join('\r\n');
+        const blob = new Blob(['\ufeff', csv], {type:'text/csv;charset=utf-8'});
+        const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'smilecare-report.csv'; link.click(); URL.revokeObjectURL(link.href);
+    };
+    page.querySelectorAll('[data-export]').forEach(button => button.addEventListener('click', () => {
+        if (button.dataset.export === 'Excel') { downloadCsv(); return; }
+        window.print();
+    }));
+   
+page.querySelector('[data-demo]')?.addEventListener('click', () => {
+    notify(reportText.historyUnavailable);
+});
+
+page.querySelector('#recentReports tbody')?.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+
+    // View report details
+    if (button.hasAttribute('data-view')) {
+        if (!generated) {
+            notify(reportText.generateFirst);
+            return;
+        }
+
+        const details = [
+            `${reportText.details.report}: ${generated.name}`,
+            `${reportText.details.type}: ${generated.type_label}`,
+            `${reportText.details.date_range}: ${generated.range}`,
+            `${reportText.details.generated}: ${generated.generated_at}`,
+            `${reportText.details.summary}: ${generated.metric ?? @json(__('remaining.reports.current_clinic_data'))}`
+        ].join('\n');
+
+        window.alert(details);
+        return;
+    }
+
+    // Download report as CSV
+    if (button.hasAttribute('data-download')) {
+        downloadCsv();
+        return;
+    }
+
+    // Remove current report from the visible table only
+    if (button.hasAttribute('data-delete-current-report')) {
+        const confirmed = window.confirm(
+            reportText.removeConfirm
+        );
+
+        if (!confirmed) return;
+
+        const row = button.closest('tr');
+        if (!row) return;
+
+        row.remove();
+
+        const tbody = page.querySelector('#recentReports tbody');
+
+        if (tbody && !tbody.querySelector('tr')) {
+            const emptyRow = document.createElement('tr');
+            const emptyCell = document.createElement('td');
+
+            emptyCell.colSpan = 7;
+            emptyCell.textContent =
+                reportText.empty;
+            emptyCell.style.textAlign = 'center';
+            emptyCell.style.padding = '20px';
+
+            emptyRow.appendChild(emptyCell);
+            tbody.appendChild(emptyRow);
+        }
+
+        notify(reportText.removed);
+    }
+});
+
+    if (generated) notify(reportText.generated.replace(':name', generated.name));
+    renderCharts();
+})();
+</script>
+</div>
+</main>
+</div>
+<script>
+(()=>{
+    const sidebar=document.getElementById('scSidebar'),overlay=document.getElementById('scOverlay'),menu=document.getElementById('scMobileToggle');
+    menu?.addEventListener('click',()=>{sidebar?.classList.add('open');overlay?.classList.add('open');document.body.style.overflow='hidden'});
+    const closeMenu=()=>{sidebar?.classList.remove('open');overlay?.classList.remove('open');document.body.style.overflow=''};
+    overlay?.addEventListener('click',closeMenu);window.addEventListener('resize',()=>{if(innerWidth>850)closeMenu()});
+    const themeButton=document.querySelector('.sc-top-icon');
+    const darkModeLabel=@json(__('ui.navigation.dark_mode')),lightModeLabel=@json(__('ui.navigation.light_mode'));
+    const themeKey='smilecare_dark_mode';
+    if(localStorage.getItem(themeKey)==='enabled')document.body.classList.add('dark-mode');
+    themeButton?.setAttribute('aria-label',document.body.classList.contains('dark-mode')?lightModeLabel:darkModeLabel);
+    themeButton?.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark-mode');localStorage.setItem(themeKey,dark?'enabled':'disabled');themeButton.setAttribute('aria-label',dark?lightModeLabel:darkModeLabel)});
+})();
+</script>
+</body>
+</html>
